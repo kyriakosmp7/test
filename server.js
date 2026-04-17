@@ -10,6 +10,10 @@ const io = new Server(server);
 app.use(express.static(path.join(__dirname, 'public')));
 
 const users = {};
+// messageId -> Set of socketIds that have read it (excludes sender)
+const messageReaders = {};
+
+let messageCounter = 0;
 
 io.on('connection', (socket) => {
   socket.on('join', (username) => {
@@ -20,11 +24,22 @@ io.on('connection', (socket) => {
 
   socket.on('message', (text) => {
     const username = users[socket.id] || 'Anonymous';
+    const id = `${Date.now()}-${++messageCounter}`;
+    messageReaders[id] = new Set();
     io.emit('message', {
+      id,
+      senderId: socket.id,
       username,
       text,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     });
+  });
+
+  socket.on('read_ack', (messageId) => {
+    const readers = messageReaders[messageId];
+    if (!readers) return;
+    readers.add(socket.id);
+    io.emit('message_read', { messageId, readCount: readers.size });
   });
 
   socket.on('disconnect', () => {

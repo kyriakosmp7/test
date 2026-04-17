@@ -122,6 +122,19 @@ header #user-count { font-size: 0.85rem; opacity: 0.85; }
 
 .msg.mine .meta { text-align: right; }
 
+.read-status {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 0.75rem;
+  opacity: 0.6;
+  letter-spacing: -2px;
+}
+
+.read-status.read {
+  opacity: 1;
+  color: #7dd3fc;
+}
+
 .system-msg {
   align-self: center;
   font-size: 0.8rem;

@@ -10,6 +10,9 @@ const messageInput = document.getElementById('message-input');
 const userCountEl = document.getElementById('user-count');
 
 let myUsername = '';
+let mySocketId = '';
+
+socket.on('connect', () => { mySocketId = socket.id; });
 
 function join() {
   const username = usernameInput.value.trim();
@@ -32,16 +35,36 @@ messageForm.addEventListener('submit', (e) => {
   messageInput.value = '';
 });
 
-socket.on('message', ({ username, text, timestamp }) => {
-  const isMine = username === myUsername;
+socket.on('message', ({ id, senderId, username, text, timestamp }) => {
+  const isMine = username === myUsername && senderId === mySocketId;
   const div = document.createElement('div');
   div.className = `msg ${isMine ? 'mine' : 'theirs'}`;
+  div.dataset.msgId = id;
+
+  const status = isMine
+    ? `<span class="read-status" data-id="${id}">&#10003;</span>`
+    : '';
+
   div.innerHTML = `
-    <div class="meta">${isMine ? timestamp : `${username} · ${timestamp}`}</div>
+    <div class="meta">${isMine ? `${timestamp}${status}` : `${username} · ${timestamp}`}</div>
     <div class="text">${escapeHtml(text)}</div>
   `;
   messagesEl.appendChild(div);
   messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  // Acknowledge reading messages from others
+  if (!isMine) {
+    socket.emit('read_ack', id);
+  }
+});
+
+socket.on('message_read', ({ messageId, readCount }) => {
+  const statusEl = document.querySelector(`.read-status[data-id="${messageId}"]`);
+  if (!statusEl) return;
+  if (readCount > 0) {
+    statusEl.innerHTML = '&#10003;&#10003;';
+    statusEl.classList.add('read');
+  }
 });
 
 socket.on('system', (msg) => {
