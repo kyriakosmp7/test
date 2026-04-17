@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messaging App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="login-screen">
+    <div class="login-box">
+      <h1>Messaging App</h1>
+      <input id="username-input" type="text" placeholder="Enter your username" maxlength="24" />
+      <button id="join-btn">Join Chat</button>
+    </div>
+  </div>
+
+  <div id="chat-screen" class="hidden">
+    <header>
+      <span id="app-title">Messaging App</span>
+      <span id="user-count">1 online</span>
+    </header>
+    <div id="messages"></div>
+    <form id="message-form">
+      <input id="message-input" type="text" placeholder="Type a message..." maxlength="500" autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
